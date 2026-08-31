@@ -1,36 +1,600 @@
+
 <!DOCTYPE html>
-<html>
-<head><link rel="stylesheet" href="style.css"></head>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atendimento</title>
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#eef4fa;
+}
+
+.topo{
+    background:#0B5ED7;
+    color:#fff;
+    padding:18px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.usuario{
+    font-size:15px;
+}
+
+.container{
+    width:92%;
+    max-width:950px;
+    background:#fff;
+    margin:35px auto;
+    padding:35px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+h2{
+    color:#0B5ED7;
+    margin-bottom:5px;
+}
+
+.subtitulo{
+    color:#607D8B;
+    margin-bottom:25px;
+}
+
+.linha{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+label{
+    display:block;
+    margin:18px 0 8px;
+    font-weight:bold;
+    color:#455A64;
+}
+
+input, select{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid #CCD8E2;
+    border-radius:8px;
+    font-size:15px;
+    outline:none;
+    transition:.3s;
+}
+
+input:focus,
+select:focus{
+    border-color:#0B5ED7;
+    box-shadow:0 0 0 3px rgba(11,94,215,.15);
+}
+
+input[type=file]{
+    padding:10px;
+    background:#F8FAFC;
+}
+
+button{
+    width:100%;
+    margin-top:30px;
+    padding:15px;
+    background:#0B5ED7;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#084DB2;
+}
+
+@media(max-width:768px){
+    .linha{
+        grid-template-columns:1fr;
+    }
+
+    .container{
+        padding:25px;
+    }
+
+    .topo{
+        flex-direction:column;
+        gap:10px;
+        text-align:center;
+    }
+}
+  </style>
+</head>
+
 <body>
+
 <div class="container">
-<h2>Atendimento</h2>
 
-<input id="nome" placeholder="Nome">
-<input id="cpf" placeholder="CPF">
+  <h2>Atendimento</h2>
 
-<select id="tipo">
-  <option>Convenio</option>
-  <option>Particular</option>
-</select>
+  <!-- NOME -->
+  <label for="nome">Nome completo</label>
+  <input
+    type="text"
+    id="nome"
+    placeholder="Digite o nome completo"
+    required
+  >
 
-<input type="file" id="foto">
+  <!-- DOCUMENTO -->
+  <label for="tipoDocumento">Tipo de documento</label>
 
-<button onclick="cadastrar()">Cadastrar</button>
+  <select id="tipoDocumento" onchange="alterarDocumento()" required>
+    <option value="">Selecione</option>
+    <option value="cpf">CPF</option>
+    <option value="rg">RG</option>
+    <option value="outro">Outro documento</option>
+  </select>
+
+  <label for="documento">Número do documento</label>
+
+  <input
+    type="text"
+    id="documento"
+    placeholder="Selecione o tipo de documento"
+    disabled
+    required
+  >
+
+  <!-- DATA DE NASCIMENTO -->
+  <label for="dataNascimento">Data de nascimento</label>
+
+  <input
+    type="date"
+    id="dataNascimento"
+    required
+  >
+
+  <!-- SEXO -->
+  <label for="sexo">Sexo</label>
+
+  <select id="sexo" required>
+    <option value="">Selecione</option>
+    <option value="Masculino">Masculino</option>
+    <option value="Feminino">Feminino</option>
+    <option value="Prefiro não dizer">Prefiro não dizer</option>
+  </select>
+
+  <!-- NOME DA MÃE -->
+  <label for="nomeMae">Nome da mãe</label>
+
+  <input
+    type="text"
+    id="nomeMae"
+    placeholder="Digite o nome da mãe"
+    required
+  >
+
+  <!-- ESTADO CIVIL -->
+  <label for="estadoCivil">Estado civil</label>
+
+  <select id="estadoCivil" required>
+    <option value="">Selecione</option>
+    <option value="Solteiro">Solteiro</option>
+    <option value="Casado">Casado</option>
+    <option value="Viúvo">Viúvo</option>
+  </select>
+
+  <!-- ENDEREÇO -->
+  <label for="endereco">Endereço</label>
+
+  <input
+    type="text"
+    id="endereco"
+    placeholder="Rua, número, bairro, cidade..."
+    required
+  >
+
+  <!-- TELEFONE -->
+  <label for="telefone">Telefone</label>
+
+  <input
+    type="text"
+    id="telefone"
+    placeholder="(00) 00000-0000"
+    maxlength="15"
+    oninput="mascaraTelefone(this)"
+    required
+  >
+
+  <!-- EMAIL -->
+  <label for="email">E-mail</label>
+
+  <input
+    type="email"
+    id="email"
+    placeholder="exemplo@email.com"
+    required
+  >
+
+  <!-- CONTATO DE EMERGÊNCIA -->
+  <label for="contatoEmergencia">Contato de emergência</label>
+
+  <input
+    type="text"
+    id="contatoEmergencia"
+    placeholder="Nome e telefone do contato"
+    required
+  >
+
+  <!-- TIPO DE ATENDIMENTO -->
+  <label for="tipo">Tipo de atendimento</label>
+
+  <select id="tipo" required>
+    <option value="">Selecione</option>
+    <option value="Convenio">Convênio</option>
+    <option value="Particular">Particular</option>
+  </select>
+
+  <!-- FOTO -->
+  <label for="foto">Foto do paciente</label>
+
+  <input
+    type="file"
+    id="foto"
+    accept="image/*"
+  >
+
+  <button onclick="cadastrar()">Cadastrar</button>
+
 </div>
 
+
 <script>
-function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body: JSON.stringify({
-    nome: nome.value,
-    cpf: cpf.value,
-    tipo: tipo.value
-  })
- });
- alert("Paciente enviado para triagem");
+
+function alterarDocumento() {
+
+  const tipo = document.getElementById("tipoDocumento");
+  const documento = document.getElementById("documento");
+
+  documento.value = "";
+  documento.disabled = false;
+
+  if (tipo.value === "cpf") {
+
+    documento.placeholder = "Digite o CPF";
+    documento.maxLength = 14;
+    documento.inputMode = "numeric";
+
+    documento.oninput = function () {
+      mascaraCPF(this);
+    };
+
+  }
+
+  else if (tipo.value === "rg") {
+
+    documento.placeholder = "Digite o RG";
+    documento.maxLength = 9;
+    documento.inputMode = "numeric";
+
+    documento.oninput = function () {
+
+      this.value = this.value
+        .replace(/\D/g, "")
+        .slice(0, 9);
+
+    };
+
+  }
+
+  else if (tipo.value === "outro") {
+
+    documento.placeholder = "Digite o número do documento";
+    documento.maxLength = 20;
+    documento.inputMode = "text";
+
+    documento.oninput = function () {
+
+      this.value = this.value
+        .slice(0, 20);
+
+    };
+
+  }
+
+  else {
+
+    documento.disabled = true;
+    documento.placeholder = "Selecione o tipo de documento";
+
+  }
+
 }
+
+
+/* MÁSCARA CPF */
+
+function mascaraCPF(input) {
+
+  let valor = input.value
+    .replace(/\D/g, "")
+    .slice(0, 11);
+
+  valor = valor.replace(
+    /(\d{3})(\d)/,
+    "$1.$2"
+  );
+
+  valor = valor.replace(
+    /(\d{3})(\d)/,
+    "$1.$2"
+  );
+
+  valor = valor.replace(
+    /(\d{3})(\d{1,2})$/,
+    "$1-$2"
+  );
+
+  input.value = valor;
+
+}
+
+
+/* MÁSCARA TELEFONE */
+
+function mascaraTelefone(input) {
+
+  let valor = input.value
+    .replace(/\D/g, "")
+    .slice(0, 11);
+
+  if (valor.length <= 10) {
+
+    valor = valor.replace(
+      /(\d{2})(\d)/,
+      "($1) $2"
+    );
+
+    valor = valor.replace(
+      /(\d{4})(\d)/,
+      "$1-$2"
+    );
+
+  } else {
+
+    valor = valor.replace(
+      /(\d{2})(\d)/,
+      "($1) $2"
+    );
+
+    valor = valor.replace(
+      /(\d{5})(\d)/,
+      "$1-$2"
+    );
+
+  }
+
+  input.value = valor;
+
+}
+
+
+/* CADASTRAR */
+
+async function cadastrar() {
+
+  const nome = document.getElementById("nome").value.trim();
+
+  const tipoDocumento =
+    document.getElementById("tipoDocumento").value;
+
+  const documento =
+    document.getElementById("documento").value.trim();
+
+  const dataNascimento =
+    document.getElementById("dataNascimento").value;
+
+  const sexo =
+    document.getElementById("sexo").value;
+
+  const nomeMae =
+    document.getElementById("nomeMae").value.trim();
+
+  const estadoCivil =
+    document.getElementById("estadoCivil").value;
+
+  const endereco =
+    document.getElementById("endereco").value.trim();
+
+  const telefone =
+    document.getElementById("telefone").value.trim();
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const contatoEmergencia =
+    document.getElementById("contatoEmergencia").value.trim();
+
+  const tipo =
+    document.getElementById("tipo").value;
+
+  const foto =
+    document.getElementById("foto").files[0];
+
+
+  /* VERIFICAR CAMPOS */
+
+  if (
+    !nome ||
+    !tipoDocumento ||
+    !documento ||
+    !dataNascimento ||
+    !sexo ||
+    !nomeMae ||
+    !estadoCivil ||
+    !endereco ||
+    !telefone ||
+    !email ||
+    !contatoEmergencia ||
+    !tipo
+  ) {
+
+    alert("Preencha todos os campos obrigatórios.");
+
+    return;
+  }
+
+
+  /* VALIDAR CPF */
+
+  if (tipoDocumento === "cpf") {
+
+    const cpfNumeros =
+      documento.replace(/\D/g, "");
+
+    if (cpfNumeros.length !== 11) {
+
+      alert("O CPF deve possuir 11 números.");
+
+      return;
+    }
+
+  }
+
+
+  /* VALIDAR RG */
+
+  if (tipoDocumento === "rg") {
+
+    const rgNumeros =
+      documento.replace(/\D/g, "");
+
+    if (rgNumeros.length !== 9) {
+
+      alert("O RG deve possuir 9 números.");
+
+      return;
+    }
+
+  }
+
+
+  /* VALIDAR TELEFONE */
+
+  const telefoneNumeros =
+    telefone.replace(/\D/g, "");
+
+  if (
+    telefoneNumeros.length !== 10 &&
+    telefoneNumeros.length !== 11
+  ) {
+
+    alert("Digite um telefone válido.");
+
+    return;
+  }
+
+
+  /* ENVIAR PARA O SERVIDOR */
+
+  try {
+
+    const resposta = await fetch(
+      "http://localhost:3000/atendimento",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          nome: nome,
+
+          tipoDocumento: tipoDocumento,
+
+          documento: documento,
+
+          dataNascimento: dataNascimento,
+
+          sexo: sexo,
+
+          nomeMae: nomeMae,
+
+          estadoCivil: estadoCivil,
+
+          endereco: endereco,
+
+          telefone: telefone,
+
+          email: email,
+
+          contatoEmergencia: contatoEmergencia,
+
+          tipo: tipo
+
+        })
+
+      }
+    );
+
+
+    if (!resposta.ok) {
+
+      throw new Error(
+        "Erro ao cadastrar paciente"
+      );
+
+    }
+
+
+    alert(
+      "Paciente cadastrado com sucesso e enviado para triagem!"
+    );
+
+
+    /* LIMPAR FORMULÁRIO */
+
+    document.querySelector("form")?.reset();
+
+    document.getElementById("documento").disabled = true;
+
+  }
+
+  catch (erro) {
+
+    console.error(erro);
+
+    alert(
+      "Não foi possível cadastrar o paciente. Verifique se o servidor está funcionando."
+    );
+
+  }
+
+}
+
 </script>
+
 </body>
 </html>
+```
