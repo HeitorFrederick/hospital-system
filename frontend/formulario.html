@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinela | Formulário de Alta Hospitalar</title>
+<style>
+:root{
+  --azul:#0b5ed7;
+  --azul-escuro:#073b7a;
+  --azul-claro:#eaf4ff;
+  --borda:#cbd9ea;
+  --texto:#18324b;
+  --cinza:#66788a;
+  --branco:#fff;
+  --verde:#16834b;
+  --vermelho:#c62828;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:#f2f7fc;
+  color:var(--texto);
+}
+.container{max-width:1050px;margin:32px auto;padding:0 18px}
+.header{
+  background:linear-gradient(135deg,var(--azul-escuro),var(--azul));
+  color:white;padding:26px 30px;border-radius:18px 18px 0 0;
+  box-shadow:0 8px 24px #0b5ed71f;
+}
+.header h1{margin:0 0 6px;font-size:27px}
+.header p{margin:0;opacity:.9}
+.card{
+  background:white;border:1px solid #dbe7f3;border-top:0;
+  padding:28px;border-radius:0 0 18px 18px;
+  box-shadow:0 10px 30px #17365d12;
+}
+.section{
+  margin-bottom:25px;padding:20px;border:1px solid var(--borda);
+  border-radius:14px;background:#fbfdff;
+}
+.section h2{
+  margin:0 0 17px;color:var(--azul-escuro);font-size:18px;
+  display:flex;align-items:center;gap:9px;
+}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}
+.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}
+.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+label{display:block;font-weight:650;font-size:13px;margin-bottom:7px}
+input,select,textarea{
+  width:100%;padding:12px 13px;border:1px solid #b9cce0;border-radius:9px;
+  outline:none;font:inherit;color:var(--texto);background:white;
+  transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--azul);box-shadow:0 0 0 3px #0b5ed71a;
+}
+textarea{min-height:105px;resize:vertical}
+.required{color:var(--vermelho)}
+.hint{font-size:11px;color:var(--cinza);margin-top:5px}
+.counter{float:right;font-size:11px;color:var(--cinza);font-weight:400}
+.alert{
+  padding:12px 14px;border-radius:9px;background:#fff8e6;
+  border:1px solid #f1d58a;color:#735600;font-size:13px;margin-bottom:16px;
+}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+button{
+  border:0;border-radius:10px;padding:13px 18px;font-weight:700;
+  cursor:pointer;font:inherit;transition:.2s;
+}
+.primary{background:var(--azul);color:white}.primary:hover{background:#084db1}
+.secondary{background:#e8f1fb;color:var(--azul-escuro)}
+.success{background:var(--verde);color:white}
+.danger{background:#fff0f0;color:var(--vermelho)}
+.status{
+  display:none;padding:11px 14px;border-radius:9px;margin-bottom:16px;
+  background:#eaf8f0;color:#11683c;border:1px solid #a9dfc2;font-size:13px;
+}
+#duracao{font-weight:700;color:var(--azul)}
+@media(max-width:750px){
+  .col-8,.col-6,.col-4,.col-3{grid-column:span 12}
+  .card{padding:18px}.header{padding:22px}
+}
+@media print{
+  body{background:white}
+  .container{max-width:none;margin:0;padding:0}
+  .header{border-radius:0;box-shadow:none}
+  .card{border:0;box-shadow:none;padding:15px}
+  .actions,.alert,.hint,.counter{display:none!important}
+  input,select,textarea{border:0;padding:5px 0;background:transparent}
+  .section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1>🏥 SENTINELA | Alta Hospitalar</h1>
+    <p>Formulário médico para registro e emissão do documento de alta do paciente.</p>
+  </header>
+
+  <main class="card">
+    <div id="status" class="status">Formulário preenchido e pronto para impressão/PDF.</div>
+
+    <div class="alert">
+      <strong>Atenção:</strong> confira os dados clínicos e de identificação antes de emitir o documento.
+      Este formulário é um modelo de interface e não substitui os protocolos oficiais do hospital.
+    </div>
+
+    <form id="altaForm">
+      <section class="section">
+        <h2>👤 Identificação do paciente</h2>
+        <div class="grid">
+          <div class="col-8">
+            <label>Nome completo <span class="required">*</span></label>
+            <input id="nome" name="nome" required placeholder="Nome completo do paciente">
+          </div>
+          <div class="col-4">
+            <label>CPF</label>
+            <input id="cpf" name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
+          </div>
+          <div class="col-4">
+            <label>Data de nascimento <span class="required">*</span></label>
+            <input id="nascimento" name="nascimento" type="date" required>
+          </div>
+          <div class="col-4">
+            <label>Prontuário</label>
+            <input name="prontuario" placeholder="Ex.: P-2026-000123">
+          </div>
+          <div class="col-4">
+            <label>Setor / leito</label>
+            <input name="leito" placeholder="Ex.: Clínica 02 / Leito 14">
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>🚑 Internação e acidente</h2>
+        <div class="grid">
+          <div class="col-4">
+            <label>Data de entrada <span class="required">*</span></label>
+            <input id="entrada" name="entrada" type="date" required>
+          </div>
+          <div class="col-4">
+            <label>Data de saída <span class="required">*</span></label>
+            <input id="saida" name="saida" type="date" required>
+          </div>
+          <div class="col-4">
+            <label>Tempo de internação</label>
+            <input id="duracao" readonly placeholder="Calculado automaticamente">
+          </div>
+          <div class="col-6">
+            <label>Tipo de ocorrência</label>
+            <select name="ocorrencia">
+              <option value="">Selecione...</option>
+              <option>Acidente de trânsito</option>
+              <option>Acidente doméstico</option>
+              <option>Acidente de trabalho</option>
+              <option>Queda</option>
+              <option>Trauma esportivo</option>
+              <option>Intoxicação</option>
+              <option>Outro</option>
+              <option>Não se aplica</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label>Local da ocorrência</label>
+            <input name="local" placeholder="Local onde ocorreu o acidente">
+          </div>
+          <div class="col-12">
+            <label>Motivo do acidente / relato da ocorrência <span class="required">*</span>
+              <span class="counter" id="motivoCount">0/1000</span>
+            </label>
+            <textarea id="motivo" name="motivo" maxlength="1000" required
+              placeholder="Descreva objetivamente o motivo da entrada e as circunstâncias da ocorrência."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>🩺 Avaliação e alta</h2>
+        <div class="grid">
+          <div class="col-6">
+            <label>Diagnóstico principal <span class="required">*</span></label>
+            <input name="diagnostico" required placeholder="Diagnóstico registrado pelo médico">
+          </div>
+          <div class="col-6">
+            <label>Tipo de alta <span class="required">*</span></label>
+            <select name="tipoAlta" required>
+              <option value="">Selecione...</option>
+              <option>Alta médica</option>
+              <option>Alta por melhora clínica</option>
+              <option>Alta administrativa</option>
+              <option>Transferência</option>
+              <option>Alta a pedido</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label>Condição do paciente no momento da alta</label>
+            <textarea name="condicao" maxlength="1000"
+              placeholder="Resumo clínico e condição observada no momento da alta."></textarea>
+          </div>
+          <div class="col-12">
+            <label>Procedimentos / tratamentos realizados</label>
+            <textarea name="tratamentos" maxlength="1000"
+              placeholder="Registre os principais procedimentos e tratamentos realizados durante a permanência."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>💊 Orientações ao paciente</h2>
+        <div class="grid">
+          <div class="col-12">
+            <label>Medicamentos e orientações</label>
+            <textarea name="medicamentos" maxlength="1200"
+              placeholder="Medicamentos prescritos e orientações de uso, conforme prescrição médica."></textarea>
+          </div>
+          <div class="col-6">
+            <label>Retorno / acompanhamento</label>
+            <input name="retorno" type="date">
+          </div>
+          <div class="col-6">
+            <label>Especialidade para acompanhamento</label>
+            <input name="especialidade" placeholder="Ex.: Ortopedia, Clínica Médica...">
+          </div>
+          <div class="col-12">
+            <label>Recomendações adicionais</label>
+            <textarea name="recomendacoes" maxlength="1000"
+              placeholder="Orientações fornecidas ao paciente/responsável."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>👨‍⚕️ Responsável pela alta</h2>
+        <div class="grid">
+          <div class="col-6">
+            <label>Nome do médico <span class="required">*</span></label>
+            <input name="medico" required placeholder="Nome completo">
+          </div>
+          <div class="col-3">
+            <label>CRM</label>
+            <input name="crm" placeholder="CRM/UF">
+          </div>
+          <div class="col-3">
+            <label>Data da emissão</label>
+            <input id="emissao" name="emissao" type="date">
+          </div>
+          <div class="col-12">
+            <label>Observações finais</label>
+            <textarea name="observacoes" maxlength="1000"
+              placeholder="Informações complementares relevantes para o documento."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="limpar">Limpar formulário</button>
+        <button type="button" class="secondary" id="preencher">Preencher exemplo</button>
+        <button type="button" class="success" id="baixar">Baixar / salvar PDF</button>
+        <button type="submit" class="primary">Validar e emitir alta</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+const form = document.getElementById('altaForm');
+const entrada = document.getElementById('entrada');
+const saida = document.getElementById('saida');
+const duracao = document.getElementById('duracao');
+const motivo = document.getElementById('motivo');
+const count = document.getElementById('motivoCount');
+const status = document.getElementById('status');
+const emissao = document.getElementById('emissao');
+const cpf = document.getElementById('cpf');
+
+function hoje(){
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().split('T')[0];
+}
+emissao.value = hoje();
+
+function calcularDuracao(){
+  if(!entrada.value || !saida.value){ duracao.value=''; return; }
+  const a = new Date(entrada.value + 'T00:00:00');
+  const b = new Date(saida.value + 'T00:00:00');
+  const dias = Math.round((b-a)/86400000);
+  duracao.value = dias < 0 ? 'Datas inválidas' : `${dias} dia(s)`;
+  saida.setCustomValidity(dias < 0 ? 'A saída não pode ser anterior à entrada.' : '');
+}
+entrada.addEventListener('change', calcularDuracao);
+saida.addEventListener('change', calcularDuracao);
+
+motivo.addEventListener('input', () => count.textContent = `${motivo.value.length}/1000`);
+
+cpf.addEventListener('input', () => {
+  let v = cpf.value.replace(/\D/g,'').slice(0,11);
+  if(v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/,'$1.$2.$3-$4');
+  else if(v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/,'$1.$2.$3');
+  else if(v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/,'$1.$2');
+  cpf.value = v;
+});
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  calcularDuracao();
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+  status.style.display='block';
+  status.textContent='✓ Dados validados. O documento está pronto para ser salvo ou impresso.';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.getElementById('baixar').addEventListener('click', () => {
+  calcularDuracao();
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+  status.style.display='block';
+  status.textContent='✓ Preparando impressão. Na janela seguinte, escolha “Salvar como PDF”.';
+  setTimeout(() => window.print(), 250);
+});
+
+document.getElementById('limpar').addEventListener('click', () => {
+  if(confirm('Limpar todos os dados do formulário?')){
+    form.reset();
+    emissao.value = hoje();
+    duracao.value='';
+    count.textContent='0/1000';
+    status.style.display='none';
+  }
+});
+
+document.getElementById('preencher').addEventListener('click', () => {
+  document.querySelector('[name="nome"]').value='Paciente de Exemplo';
+  document.querySelector('[name="cpf"]').value='123.456.789-00';
+  document.querySelector('[name="nascimento"]').value='1990-05-15';
+  document.querySelector('[name="prontuario"]').value='P-2026-000123';
+  document.querySelector('[name="leito"]').value='Clínica 02 / Leito 14';
+  entrada.value='2026-09-05';
+  saida.value='2026-09-08';
+  document.querySelector('[name="ocorrencia"]').value='Queda';
+  document.querySelector('[name="local"]').value='Residência';
+  motivo.value='Paciente admitido após queda, encaminhado para avaliação e acompanhamento clínico.';
+  document.querySelector('[name="diagnostico"]').value='Trauma decorrente de queda';
+  document.querySelector('[name="tipoAlta"]').value='Alta médica';
+  document.querySelector('[name="condicao"]').value='Paciente em condições clínicas para alta, conforme avaliação médica.';
+  document.querySelector('[name="tratamentos"]').value='Avaliação clínica e acompanhamento durante a permanência hospitalar.';
+  document.querySelector('[name="medicamentos"]').value='Conforme prescrição médica entregue ao paciente.';
+  document.querySelector('[name="especialidade"]').value='Clínica Médica';
+  document.querySelector('[name="recomendacoes"]').value='Seguir as orientações da equipe assistente e comparecer ao retorno programado.';
+  document.querySelector('[name="medico"]').value='Dr(a). Médico(a) de Exemplo';
+  document.querySelector('[name="crm"]').value='CRM/UF 000000';
+  calcularDuracao();
+  motivo.dispatchEvent(new Event('input'));
+});
+</script>
+</body>
+</html>
