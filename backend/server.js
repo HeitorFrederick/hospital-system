@@ -19,6 +19,8 @@ function readDB() {
       pacientes: [],
       triagens: [],
       consultas: [],
+      estoqueMedicamentos: [],
+      dispensacoes: [],
       tv_chamada: null,
       tv_historico: []
     };
@@ -26,6 +28,8 @@ function readDB() {
   const db = JSON.parse(fs.readFileSync(DB_FILE));
   if (!db.tv_chamada) db.tv_chamada = null;
   if (!db.tv_historico) db.tv_historico = [];
+  if (!db.estoqueMedicamentos) db.estoqueMedicamentos = [];
+  if (!db.dispensacoes) db.dispensacoes = [];
   return db;
 }
 
@@ -47,6 +51,60 @@ app.post("/login", (req, res) => {
   }
 
   res.json(user);
+});
+
+// ============ GERENCIAMENTO DE USUÁRIOS (ADMIN) ============
+app.get("/usuarios", (req, res) => {
+  const db = readDB();
+  res.json(db.usuarios || []);
+});
+
+app.post("/usuarios", (req, res) => {
+  const db = readDB();
+  const { usuario, senha, tipo, nome } = req.body;
+
+  if (!usuario || !senha || !tipo) {
+    return res.status(400).json({ erro: "Usuário, senha e setor são obrigatórios." });
+  }
+
+  const jaExiste = (db.usuarios || []).some(u => u.usuario && u.usuario.toLowerCase() === usuario.trim().toLowerCase());
+  if (jaExiste) {
+    return res.status(400).json({ erro: "Já existe um usuário com este login." });
+  }
+
+  const novoUsuario = {
+    id: Date.now(),
+    usuario: usuario.trim(),
+    senha: senha,
+    tipo: tipo,
+    nome: nome && nome.trim() ? nome.trim() : usuario.trim(),
+    createdAt: new Date()
+  };
+
+  if (!db.usuarios) db.usuarios = [];
+  db.usuarios.push(novoUsuario);
+  writeDB(db);
+
+  res.status(201).json(novoUsuario);
+});
+
+app.delete("/usuarios/:login", (req, res) => {
+  const db = readDB();
+  const login = req.params.login;
+
+  if (login.toLowerCase() === "admin") {
+    return res.status(400).json({ erro: "O usuário admin principal não pode ser removido." });
+  }
+
+  const index = (db.usuarios || []).findIndex(u => u.usuario && u.usuario.toLowerCase() === login.toLowerCase());
+  if (index === -1) {
+    return res.status(404).json({ erro: "Usuário não encontrado." });
+  }
+
+  const removido = db.usuarios.splice(index, 1);
+  writeDB(db);
+
+  res.json({ mensagem: "Usuário removido com sucesso.", usuario: removido[0] });
 });
 
 // ATENDIMENTO - cadastrar paciente
@@ -145,20 +203,136 @@ app.get("/tv/chamada", (req, res) => {
   });
 });
 
-// LISTA DE MEDICAÇÕES
+// ============ ESTOQUE DE MEDICAMENTOS ============
+
+// Listar todos os medicamentos do estoque
+app.get("/estoque", (req, res) => {
+  const db = readDB();
+  res.json(db.estoqueMedicamentos || []);
+});
+
+// Dar entrada no estoque (somente admin pode usar)
+app.post("/estoque", (req, res) => {
+  const db = readDB();
+  const { nome, quantidade, unidade, categoria } = req.body;
+
+  if (!nome || !quantidade || quantidade <= 0) {
+    return res.status(400).json({ erro: "Nome e quantidade são obrigatórios." });
+  }
+
+  // Verifica se medicamento já existe (por nome)
+  const existente = (db.estoqueMedicamentos || []).find(
+    m => m.nome.toLowerCase() === nome.trim().toLowerCase()
+  );
+
+  if (existente) {
+    // Soma a quantidade ao estoque existente
+    existente.quantidade += parseInt(quantidade);
+    writeDB(db);
+    return res.json({ mensagem: "Estoque atualizado com sucesso!", medicamento: existente });
+  }
+
+  // Novo medicamento
+  const novoMed = {
+    id: Date.now(),
+    nome: nome.trim(),
+    quantidade: parseInt(quantidade),
+    unidade: unidade || "unidades",
+    categoria: categoria || "Geral"
+  };
+
+  if (!db.estoqueMedicamentos) db.estoqueMedicamentos = [];
+  db.estoqueMedicamentos.push(novoMed);
+  writeDB(db);
+
+  res.status(201).json({ mensagem: "Medicamento cadastrado com sucesso!", medicamento: novoMed });
+});
+
+// Atualizar quantidade do estoque (entrada manual por ID)
+app.patch("/estoque/:id", (req, res) => {
+  const db = readDB();
+  const id = parseInt(req.params.id);
+  const { quantidade } = req.body;
+
+  const med = (db.estoqueMedicamentos || []).find(m => m.id === id);
+  if (!med) {
+    return res.status(404).json({ erro: "Medicamento não encontrado." });
+  }
+
+  med.quantidade += parseInt(quantidade);
+  if (med.quantidade < 0) med.quantidade = 0;
+
+  writeDB(db);
+  res.json({ mensagem: "Estoque atualizado!", medicamento: med });
+});
+
+// Remover medicamento do estoque (admin)
+app.delete("/estoque/:id", (req, res) => {
+  const db = readDB();
+  const id = parseInt(req.params.id);
+
+  const index = (db.estoqueMedicamentos || []).findIndex(m => m.id === id);
+  if (index === -1) {
+    return res.status(404).json({ erro: "Medicamento não encontrado." });
+  }
+
+  const removido = db.estoqueMedicamentos.splice(index, 1);
+  writeDB(db);
+  res.json({ mensagem: "Medicamento removido do estoque.", medicamento: removido[0] });
+});
+
+// ============ DISPENSAÇÃO DE MEDICAMENTOS ============
+
+// Listar dispensações
+app.get("/dispensacoes", (req, res) => {
+  const db = readDB();
+  res.json(db.dispensacoes || []);
+});
+
+// Dispensar medicamento (baixa no estoque)
+app.post("/dispensar", (req, res) => {
+  const db = readDB();
+  const { medicamentoId, paciente, quantidadeDispensada, responsavel } = req.body;
+
+  const med = (db.estoqueMedicamentos || []).find(m => m.id === parseInt(medicamentoId));
+  if (!med) {
+    return res.status(404).json({ erro: "Medicamento não encontrado no estoque." });
+  }
+
+  const qtd = parseInt(quantidadeDispensada) || 1;
+
+  if (med.quantidade < qtd) {
+    return res.status(400).json({ erro: `Estoque insuficiente. Disponível: ${med.quantidade} ${med.unidade}.` });
+  }
+
+  // Baixa no estoque
+  med.quantidade -= qtd;
+
+  const dispensacao = {
+    id: Date.now(),
+    medicamentoId: med.id,
+    medicamentoNome: med.nome,
+    unidade: med.unidade,
+    paciente: paciente || "Não informado",
+    quantidadeDispensada: qtd,
+    responsavel: responsavel || "Farmácia",
+    dataHora: new Date().toLocaleString("pt-BR")
+  };
+
+  if (!db.dispensacoes) db.dispensacoes = [];
+  db.dispensacoes.unshift(dispensacao);
+
+  writeDB(db);
+  res.json({ mensagem: "Medicamento dispensado com sucesso!", dispensacao, estoqueAtual: med.quantidade });
+});
+
+// LISTA DE MEDICAÇÕES (para o médico — retorna apenas os com estoque > 0)
 app.get("/lista-medicacoes", (req, res) => {
-  res.json([
-    "Dipirona",
-    "Paracetamol",
-    "Ibuprofeno",
-    "Amoxicilina",
-    "Azitromicina",
-    "Loratadina",
-    "Omeprazol",
-    "Buscopan",
-    "Dramin",
-    "Soro fisiológico"
-  ]);
+  const db = readDB();
+  const disponíveis = (db.estoqueMedicamentos || [])
+    .filter(m => m.quantidade > 0)
+    .map(m => ({ id: m.id, nome: m.nome, quantidade: m.quantidade, unidade: m.unidade }));
+  res.json(disponíveis);
 });
 
 // CONSULTA
@@ -180,14 +354,13 @@ app.post("/consulta", (req, res) => {
   res.json(consulta);
 });
 
-// MEDICAÇÕES
+// MEDICAÇÕES (histórico de consultas com medicação)
 app.get("/medicacoes", (req, res) => {
   const db = readDB();
   res.json(db.consultas);
 });
 
-const PORT =process.env.PORT
-                      ||3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Porta ${PORT}`);
+  console.log(`🏥 Hospital Pro rodando em: http://localhost:${PORT}`);
 });
